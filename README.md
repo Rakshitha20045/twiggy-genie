@@ -32,6 +32,7 @@ Open [Twiggy Genie](http://127.0.0.1:8765/) and create an account. Set `GROQ_API
 | `GENIE_PROVIDER` | `groq` by default |
 | `GROQ_API_KEY`, `GROQ_MODEL` | Groq secret and tool-capable model |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | Required if you explicitly select `openrouter` |
+| `DATABASE_URL` | PostgreSQL connection string for hosted persistence. Store it as a secret. |
 | `TWIGGY_DB` | SQLite file path. Defaults to `twiggy.db` locally |
 | `ENABLE_EVAL_TOKENS` | Set to `1` during judging and `0` when public token issuance is unnecessary |
 | `MCP_HOSTS`, `MCP_ORIGINS` | Comma-separated public hosts and browser origins |
@@ -91,11 +92,18 @@ The readiness audit passed **50/50**, and MCP Inspector verified all eight tools
 
 ## Deployment
 
-Public deployment is pending. The [Dockerfile](Dockerfile) serves FastAPI on port `8000`. Use a single instance behind HTTPS with persistent storage mounted at `/state`, where the image writes `twiggy.db`. Set provider credentials in the hosting platform's secret store and configure the MCP host and origin allowlists.
+Public deployment is pending. The free-tier setup uses Vercel for the static site, Render for the Docker API and MCP server, and Neon for PostgreSQL. Local development defaults to SQLite.
+
+1. Provision a Neon Free project. Store the TLS-enabled pooled connection string in Render as DATABASE_URL.
+2. Create a Render Free web service using the repository Dockerfile or the included Render Blueprint. Set GROQ_API_KEY in Render's environment settings. Configure MCP_HOSTS with the Render hostname and MCP_ORIGINS with the browser MCP origins you want to allow. MCP clients connect directly to the backend's /mcp endpoint.
+3. Run the staging command below with the real Render HTTPS origin and a new directory outside the repository. Deploy that directory with the Vercel CLI. The generated rewrite forwards /api requests to Render while the browser stays on the Vercel origin.
 
 ```powershell
-docker build -t twiggy-genie .
-docker run --rm -p 127.0.0.1:8000:8000 --mount type=volume,src=twiggy-state,dst=/state --env-file .env twiggy-genie
+python deployment/stage_vercel_frontend.py https://YOUR-BACKEND.onrender.com ../twiggy-vercel
+Set-Location ../twiggy-vercel
+npx.cmd --yes vercel deploy --prod
 ```
 
-After deployment, load the website, verify `POST /api/eval/token` creates a scoped token, and run the MCP smoke and Inspector checks with `TWIGGY_URL` pointing at the public HTTPS origin.
+Render Free can sleep after 15 minutes of inactivity, and a cold start can take about a minute. Allow the backend to wake before starting a demo. PostgreSQL retains accounts, carts and orders across backend restarts. The public service starts with an empty account database and uses the original catalog files.
+
+After deployment, confirm the website and /api/eval/token work through the frontend. Run the MCP smoke and Inspector checks with TWIGGY_URL set to the Render HTTPS origin.

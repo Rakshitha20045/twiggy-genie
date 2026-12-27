@@ -1,6 +1,7 @@
 import json, sqlite3, math, time, secrets, hashlib, hmac, os
 from pathlib import Path
 from contextlib import contextmanager
+from postgres_store import PostgresStore, database_url
 
 ROOT = Path(__file__).parent
 DB = Path(os.getenv("TWIGGY_DB", ROOT / "twiggy.db"))
@@ -35,6 +36,10 @@ def delivery_point(city, lat, lng):
 
 @contextmanager
 def connect():
+    if database_url():
+        with PostgresStore.connect(database_url()) as db:
+            yield db
+        return
     db = sqlite3.connect(DB, timeout=15)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
@@ -44,8 +49,20 @@ def connect():
     finally:
         db.close()
 
+def begin_write(db, user_id):
+    if isinstance(db, PostgresStore):
+        db.execute("SELECT id FROM users WHERE id=? FOR UPDATE", (user_id,))
+    else:
+        db.execute("BEGIN IMMEDIATE")
+
+
 def init():
+    if os.getenv("RENDER") == "true" and not database_url():
+        raise RuntimeError("Set DATABASE_URL to enable persistent storage on Render.")
     with connect() as db:
+        if isinstance(db, PostgresStore):
+            db.initialize()
+            return
         db.executescript("""
         CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE, password TEXT, token TEXT UNIQUE, diet TEXT, allergens TEXT, city TEXT, budget INTEGER, address TEXT, lat REAL, lng REAL, display_name TEXT);
         CREATE TABLE IF NOT EXISTS cart(user_id INTEGER, dish_id TEXT, qty INTEGER, PRIMARY KEY(user_id,dish_id));
@@ -112,8 +129,9 @@ def create_user(diet="veg", allergens=None, city="Bengaluru", budget=500, email=
         encoded = salt + ":" + hashlib.pbkdf2_hmac("sha256", password.encode(), salt.encode(), 210000).hex()
     lat, lng = delivery_point(city, lat, lng)
     with connect() as db:
-        cur = db.execute("INSERT INTO users(email,password,token,diet,allergens,city,budget,address,lat,lng,display_name) VALUES(?,?,?,?,?,?,?,?,?,?,?)", (email,encoded,None,diet,json.dumps(allergens or []),city,budget,address,lat,lng,display_name))
-        return issue_session(db, cur.lastrowid), cur.lastrowid
+        cur = db.execute("INSERT INTO users(email,password,token,diet,allergens,city,budget,address,lat,lng,display_name) VALUES(?,?,?,?,?,?,?,?,?,?,?) RETURNING id", (email,encoded,None,diet,json.dumps(allergens or []),city,budget,address,lat,lng,display_name))
+        user_id = cur.fetchone()["id"]
+        return issue_session(db, user_id), user_id
 
 def user_for(token):
     with connect() as db:
@@ -137,7 +155,7 @@ def delivery_details(user):
 
 def save_delivery(user, address, lat, lng):
     with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
+        begin_write(db, user["id"])
         current = stored_user(user, db)
         lat, lng = delivery_point(current["city"], lat, lng)
         db.execute("UPDATE users SET address=?,lat=?,lng=? WHERE id=?", (address, lat, lng, user["id"]))
@@ -148,7 +166,7 @@ def save_delivery(user, address, lat, lng):
 def save_profile(user, *, city, address, diet, allergens, budget, lat, lng, display_name=None):
     lat, lng = delivery_point(city, lat, lng)
     with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
+        begin_write(db, user["id"])
         db.execute(
             "UPDATE users SET city=?,address=?,diet=?,allergens=?,budget=?,lat=?,lng=?,display_name=COALESCE(?,display_name) WHERE id=?",
             (city, address, diet, json.dumps(allergens), budget, lat, lng, display_name, user["id"]),
@@ -245,7 +263,7 @@ def get_rules(u, db):
 
 def set_rules(u, incoming, *, override=None, revise_spice=False):
     with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
+        begin_write(db, u["id"])
         rules = get_rules(u, db)
         current = dict(rules)
         if revise_spice:
@@ -333,7 +351,7 @@ def validate_cart(u, result, rules):
     if not in_service_area(u["city"], (u["lat"], u["lng"])):
         raise ValueError("Update your delivery location in Profile before continuing. The saved point is outside the city service area.")
     if result["total"] > total_limit(u, rules):
-        raise ValueError(f'This cart exceeds your â‚¹{total_limit(u, rules)} spending limit.')
+        raise ValueError(f'This cart exceeds your Ã¢â€šÂ¹{total_limit(u, rules)} spending limit.')
     for dish in result["items"]:
         restaurant = RESTAURANTS[dish["restaurant_id"]]
         if not restaurant["is_open"] or restaurant["city"] != u["city"] or not matches(u, dish, rules):
@@ -351,7 +369,7 @@ def edit(u, dish_id, quantity=1, action="add", max_total=None, replace_dish_id=N
     if any(value is not None for value in incoming.values()):
         set_rules(u, incoming)
     with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
+        begin_write(db, u["id"])
         rules = get_rules(u, db)
         old = db.execute("SELECT qty FROM cart WHERE user_id=? AND dish_id=?", (u["id"], dish_id)).fetchone()
         if action == "add" and old:
@@ -383,7 +401,7 @@ def edit(u, dish_id, quantity=1, action="add", max_total=None, replace_dish_id=N
 
 def reset_cart(u):
     with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
+        begin_write(db, u["id"])
         db.execute("DELETE FROM cart WHERE user_id=?", (u["id"],))
         db.execute("DELETE FROM cart_rules WHERE user_id=?", (u["id"],))
         invalidate(u, db)
@@ -411,7 +429,7 @@ def snapshot(c):
 
 def preview(u):
     with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
+        begin_write(db, u["id"])
         result = cart(u, db)
         if not result["items"]:
             raise ValueError("Your cart is empty.")
@@ -428,7 +446,7 @@ def place(u, confirmation_id, confirm=False, confirm_high=False):
     if not confirm:
         raise ValueError("Explicit confirmation is required.")
     with connect() as db:
-        db.execute("BEGIN IMMEDIATE")
+        begin_write(db, u["id"])
         approval = db.execute("SELECT * FROM previews WHERE id=? AND user_id=?",
                               (confirmation_id, u["id"])).fetchone()
         result = cart(u, db)
@@ -442,7 +460,7 @@ def place(u, confirmation_id, confirm=False, confirm_high=False):
                                (confirmation_id,)).fetchone()
             needs_second_approval = not prior or not confirm_high
             if needs_second_approval:
-                db.execute("INSERT OR IGNORE INTO high_approvals VALUES(?)", (confirmation_id,))
+                db.execute("INSERT INTO high_approvals VALUES(?) ON CONFLICT DO NOTHING", (confirmation_id,))
         if not needs_second_approval:
             order_id = "TW" + secrets.token_hex(6).upper()
             db.execute("INSERT INTO orders(id,user_id,items,total,created,delivery) VALUES(?,?,?,?,?,?)",
@@ -452,7 +470,7 @@ def place(u, confirmation_id, confirm=False, confirm_high=False):
             db.execute("DELETE FROM cart WHERE user_id=?", (u["id"],))
             db.execute("DELETE FROM cart_rules WHERE user_id=?", (u["id"],))
     if needs_second_approval:
-        raise ValueError("Confirm the amount above â‚¹2,000 again.")
+        raise ValueError("Confirm the amount above Ã¢â€šÂ¹2,000 again.")
     return track(u, order_id)
 
 

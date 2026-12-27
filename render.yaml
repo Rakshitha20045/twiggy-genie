@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: DATABASE_URL
+        sync: false
+      - key: GENIE_PROVIDER
+        value: groq
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: MCP_HOSTS
+        sync: false
+      - key: MCP_ORIGINS
+        sync: false
+      - key: ENABLE_EVAL_TOKENS
+        value: "1"

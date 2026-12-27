@@ -1,7 +1,6 @@
 import asyncio
 import json
 import os
-import sqlite3
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from pathlib import Path
@@ -19,6 +18,8 @@ load_dotenv(Path(__file__).with_name(".env"))
 
 import commerce as c
 from delivery import parse_pin
+from postgres_store import UniqueViolation
+from sqlite3 import IntegrityError
 identity = ContextVar("identity")
 genie_turn = ContextVar("genie_turn", default=False)
 mcp = FastMCP(
@@ -158,7 +159,7 @@ def preview_order() -> Preview:
 
 @mcp.tool()
 def place_order(confirmation_id: str, confirm: StrictBool = False, confirm_high: StrictBool = False) -> Order:
-    """Place after explicit approval. Above ₹2,000 submit confirm first, then confirm_high after a second approval."""
+    """Place after explicit approval. Above â‚¹2,000 submit confirm first, then confirm_high after a second approval."""
     return c.place(identity.get(), confirmation_id, confirm, confirm_high)
 
 
@@ -277,7 +278,7 @@ def signup(profile: Signup):
         raise ValueError("Enter a valid email.")
     try:
         token, _ = c.create_user(**details)
-    except sqlite3.IntegrityError:
+    except (IntegrityError, UniqueViolation):
         raise HTTPException(409, "Email already registered.")
     return {"token": token}
 
@@ -440,6 +441,7 @@ def checkout_preview(user=Depends(current_user)):
 @app.post("/api/checkout/decline", status_code=204)
 def decline(user=Depends(current_user)):
     with c.connect() as db:
+        c.begin_write(db, user['id'])
         c.invalidate(user, db)
 
 

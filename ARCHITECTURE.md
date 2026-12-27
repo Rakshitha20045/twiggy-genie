@@ -25,6 +25,6 @@ The service accepts pins within 35 km of the selected city centre. Older out-of-
 
 ## Storage and deployment
 
-SQLite stores per-user profiles, carts, orders, previews, and session token digests. Passwords use salted PBKDF2, and sessions expire after 24 hours. Sign-out revokes the session. Use a single service instance with a persistent volume and HTTPS. Configure accepted MCP hostnames and origins for the deployment.
+SQLite is the local default. Set DATABASE_URL to use PostgreSQL for hosted profiles, carts, orders, previews, and session token digests. PostgreSQL locks the account row during cart and checkout writes so concurrent approvals cannot place the same order twice. Passwords use salted PBKDF2, and sessions expire after 24 hours. Sign-out revokes the session. Use HTTPS in production. The hosted backend keeps user state in PostgreSQL. Configure accepted MCP hostnames and origins for the deployment.
 
 Orders and deliveries are simulated. The catalog does not establish cross-contact safety. Native speech recognition and live model availability depend on external services. See [README](README.md) for setup, environment variables, and measured evaluation results.
