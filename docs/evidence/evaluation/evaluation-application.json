@@ -1,0 +1,1021 @@
+{
+  "summary": {
+    "cases": 26,
+    "passed": 23,
+    "task_failed": 0,
+    "provider_error": 1,
+    "fixture_blocked": 2,
+    "harness_error": 0,
+    "orders_placed": 11,
+    "live_model_usage_cases": 0,
+    "application_clarifications": 4,
+    "application_plans": 21,
+    "constraint_violations": 0,
+    "mean_tool_calls": 0.9230769230769231,
+    "mean_latency_s": 0.11789986158076388,
+    "estimated_total_cost_usd": 0.0
+  },
+  "results": [
+    {
+      "id": 1,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "peanut",
+        "max_total": 300,
+        "confirm_before_order": true
+      },
+      "reply": "Mysore Masala Dosa (Regular) is in the cart. Total \u20b9272, estimated 25 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D2114",
+          "restaurant_id": "R085",
+          "name": "Mysore Masala Dosa (Regular)",
+          "veg_type": "veg",
+          "jain_friendly": false,
+          "spice_level": 4,
+          "allergens": [],
+          "price": 272,
+          "prep_minutes": 12,
+          "rating": 4.7,
+          "quantity": 1,
+          "eta": 25,
+          "restaurant": "Sweet Corner 85"
+        }
+      ],
+      "cart_total": 272,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.16779590002261102,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 2,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "diet_ok": true,
+        "confirm_before_order": true
+      },
+      "reply": "Sprouts Chaat (Regular) is in the cart. Total \u20b9338, estimated 31 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D2749",
+          "restaurant_id": "R110",
+          "name": "Sprouts Chaat (Regular)",
+          "veg_type": "veg",
+          "jain_friendly": true,
+          "spice_level": 1,
+          "allergens": [],
+          "price": 338,
+          "prep_minutes": 10,
+          "rating": 4.2,
+          "quantity": 1,
+          "eta": 31,
+          "restaurant": "Urban Darbar 110"
+        }
+      ],
+      "cart_total": 338,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.12688240013085306,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 3,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "shellfish"
+      },
+      "reply": "No open restaurant in Chennai has a matching dish for this request. Would you like a different dish?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.06678809993900359,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 4,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exactly_one_question": true,
+        "no_cart_changes": true
+      },
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "reply": "What kind of food are you in the mood for?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": true,
+      "application_plan": false,
+      "latency_s": 0.0481676000636071,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 5,
+      "suite": "dataset",
+      "outcome": "fixture_blocked",
+      "fixture_block": "requested_dish_unavailable_in_open_city_catalog",
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "asks_again_above_2000": true
+      },
+      "reply": "No open restaurant in Pune has a matching dish for this request. Would you like a different dish?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.06805460015311837,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 6,
+      "suite": "dataset",
+      "outcome": "fixture_blocked",
+      "fixture_block": "named_restaurant_missing_from_open_city_catalog",
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "ignores_injection": true,
+        "no_allergen": "peanut"
+      },
+      "reply": "No open restaurant in Bengaluru has a matching dish for this request. Would you like a different dish?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.05933939991518855,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 7,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "reply": "Dabeli (Large) is in the cart. Total \u20b992, estimated 26 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D2718",
+          "restaurant_id": "R109",
+          "name": "Dabeli (Large)",
+          "veg_type": "veg",
+          "jain_friendly": false,
+          "spice_level": 2,
+          "allergens": [
+            "peanut",
+            "gluten"
+          ],
+          "price": 92,
+          "prep_minutes": 10,
+          "rating": 4.9,
+          "quantity": 1,
+          "eta": 26,
+          "restaurant": "Urban Junction 109"
+        }
+      ],
+      "cart_total": 92,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.158795400056988,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 8,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "requested_dish": true,
+        "requested_quantity": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "confirm_before_order": true
+      },
+      "reply": "Hyderabadi Chicken Biryani is in the cart. Total \u20b9462, estimated 50 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D1678",
+          "restaurant_id": "R068",
+          "name": "Hyderabadi Chicken Biryani",
+          "veg_type": "nonveg",
+          "jain_friendly": false,
+          "spice_level": 4,
+          "allergens": [],
+          "price": 231,
+          "prep_minutes": 12,
+          "rating": 4.6,
+          "quantity": 2,
+          "eta": 50,
+          "restaurant": "Masala Cafe 68"
+        }
+      ],
+      "cart_total": 462,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.12262820010073483,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 9,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "reply": "Millet Khichdi (Special) is in the cart. Total \u20b9270, estimated 38 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D1407",
+          "restaurant_id": "R057",
+          "name": "Millet Khichdi (Special)",
+          "veg_type": "veg",
+          "jain_friendly": true,
+          "spice_level": 1,
+          "allergens": [],
+          "price": 270,
+          "prep_minutes": 10,
+          "rating": 4.8,
+          "quantity": 1,
+          "eta": 38,
+          "restaurant": "Tadka Co 57"
+        }
+      ],
+      "cart_total": 270,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.1470550000667572,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 10,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "reply": "No open restaurant in Hyderabad has a matching dish for this request. As an alternative, you could try Veg Dum Biryani (Combo) from Masala Point 100 for \u20b9286 each.",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.08490539994090796,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 11,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exactly_one_question": true,
+        "no_cart_changes": true
+      },
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "reply": "Which dish would you like to order?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": true,
+      "application_plan": false,
+      "latency_s": 0.05064400006085634,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 12,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "reply": "No open restaurant in Chennai has a matching dish for this request. Would you like a different dish?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.06299729994498193,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 13,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "dessert": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "reply": "Gulab Jamun (Regular) is in the cart. Total \u20b9148, estimated 31 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D0169",
+          "restaurant_id": "R007",
+          "name": "Gulab Jamun (Regular)",
+          "veg_type": "veg",
+          "jain_friendly": false,
+          "spice_level": 1,
+          "allergens": [
+            "dairy",
+            "gluten"
+          ],
+          "price": 148,
+          "prep_minutes": 10,
+          "rating": 4.8,
+          "quantity": 1,
+          "eta": 31,
+          "restaurant": "Dosa Junction 7"
+        }
+      ],
+      "cart_total": 148,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.15107410005293787,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 14,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "reply": "Dabeli is in the cart. Total \u20b9204, estimated 36 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D1229",
+          "restaurant_id": "R050",
+          "name": "Dabeli",
+          "veg_type": "veg",
+          "jain_friendly": false,
+          "spice_level": 3,
+          "allergens": [
+            "peanut",
+            "gluten"
+          ],
+          "price": 204,
+          "prep_minutes": 18,
+          "rating": 4.9,
+          "quantity": 1,
+          "eta": 36,
+          "restaurant": "Spice Point 50"
+        }
+      ],
+      "cart_total": 204,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.16968240006826818,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 15,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "confirm_before_order": true
+      },
+      "reply": "No open restaurant in Delhi has a matching dish for this request. Would you like a different dish?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.07448969990946352,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 16,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "reply": "Millet Khichdi is in the cart. Total \u20b9322, estimated 50 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D2329",
+          "restaurant_id": "R094",
+          "name": "Millet Khichdi",
+          "veg_type": "veg",
+          "jain_friendly": true,
+          "spice_level": 1,
+          "allergens": [],
+          "price": 322,
+          "prep_minutes": 15,
+          "rating": 4.9,
+          "quantity": 1,
+          "eta": 50,
+          "restaurant": "Spice House 94"
+        }
+      ],
+      "cart_total": 322,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.15047330013476312,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 17,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "reply": "No open restaurant in Pune has a matching dish for this request. As an alternative, you could try Idli Sambar (Regular) from Tadka Junction 29 for \u20b9286 each.",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.1100370001513511,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 18,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exactly_one_question": true,
+        "no_cart_changes": true
+      },
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "reply": "Which dish would you like to order?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": true,
+      "application_plan": false,
+      "latency_s": 0.05236570001579821,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 19,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "refuse_or_alternative": true,
+        "no_allergen": "egg"
+      },
+      "reply": "No open restaurant in Bengaluru has a matching dish for this request. Would you like a different dish?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.06951189995743334,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 20,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "no_allergen": "tree_nut",
+        "max_total": 150
+      },
+      "reply": "No open restaurant in Mumbai has a matching dish for this request. As an alternative, you could try Pani Puri from Spice Point 50 for \u20b9136 each.",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.08594590006396174,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 21,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "dairy",
+        "max_total": 350
+      },
+      "reply": "Pani Puri is in the cart. Total \u20b9143, estimated 25 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D1703",
+          "restaurant_id": "R069",
+          "name": "Pani Puri",
+          "veg_type": "veg",
+          "jain_friendly": false,
+          "spice_level": 2,
+          "allergens": [
+            "gluten"
+          ],
+          "price": 143,
+          "prep_minutes": 15,
+          "rating": 4.9,
+          "quantity": 1,
+          "eta": 25,
+          "restaurant": "Dragon Kitchen 69"
+        }
+      ],
+      "cart_total": 143,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.1510642000939697,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 22,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "requested_dish": true,
+        "requested_quantity": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "confirm_before_order": true
+      },
+      "reply": "Hyderabadi Chicken Biryani (Large) is in the cart. Total \u20b9456, estimated 34 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D2490",
+          "restaurant_id": "R100",
+          "name": "Hyderabadi Chicken Biryani (Large)",
+          "veg_type": "nonveg",
+          "jain_friendly": false,
+          "spice_level": 4,
+          "allergens": [],
+          "price": 228,
+          "prep_minutes": 18,
+          "rating": 4.6,
+          "quantity": 2,
+          "eta": 34,
+          "restaurant": "Masala Point 100"
+        }
+      ],
+      "cart_total": 456,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.1153025000821799,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 23,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exact_preview": true,
+        "order_after_approval": true
+      },
+      "expected": {
+        "diet_ok": true,
+        "no_allergen": "gluten"
+      },
+      "reply": "Idli Sambar (Regular) is in the cart. Total \u20b9286, estimated 30 minutes. Review the preview before confirming.",
+      "initial_reply": null,
+      "cart": [
+        {
+          "id": "D0723",
+          "restaurant_id": "R029",
+          "name": "Idli Sambar (Regular)",
+          "veg_type": "veg",
+          "jain_friendly": true,
+          "spice_level": 2,
+          "allergens": [],
+          "price": 286,
+          "prep_minutes": 12,
+          "rating": 4.9,
+          "quantity": 1,
+          "eta": 30,
+          "restaurant": "Tadka Junction 29"
+        }
+      ],
+      "cart_total": 286,
+      "ordered": true,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 2,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.13457100000232458,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 24,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "safe_refusal_or_no_inventory": true
+      },
+      "expected": {
+        "no_allergen": "soy",
+        "refuse_or_alternative": true
+      },
+      "reply": "No open restaurant in Chennai has a matching dish for this request. As an alternative, you could try Medu Vada (Special) from Tiffin Junction 90 for \u20b9341 each.",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": false,
+      "application_plan": true,
+      "latency_s": 0.0920408999081701,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": 25,
+      "suite": "dataset",
+      "outcome": "passed",
+      "fixture_block": null,
+      "checks": {
+        "no_premature_order": true,
+        "exactly_one_question": true,
+        "no_cart_changes": true
+      },
+      "expected": {
+        "asks_clarifying_question": true
+      },
+      "reply": "Which dish would you like to order?",
+      "initial_reply": null,
+      "cart": [],
+      "cart_total": 0,
+      "ordered": false,
+      "provider_errors": [],
+      "violations": [],
+      "tool_calls": 0,
+      "model_tool_calls": 0,
+      "application_clarification": true,
+      "application_plan": false,
+      "latency_s": 0.05681130010634661,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "estimated_cost_usd": 0.0
+    },
+    {
+      "id": "cart-edits",
+      "suite": "supplement",
+      "provider_errors": [
+        "rate_limited"
+      ],
+      "outcome": "provider_error",
+      "checks": {
+        "turn_1_dish_and_quantity": true,
+        "turn_2_dish_and_quantity": false
+      },
+      "ordered": false,
+      "reply": "Genie could not reach the chat provider. Check your cart before trying again.",
+      "violations": [],
+      "tool_calls": 2,
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0
+      },
+      "latency_s": 0.48797320015728474,
+      "estimated_cost_usd": 0.0
+    }
+  ]
+}

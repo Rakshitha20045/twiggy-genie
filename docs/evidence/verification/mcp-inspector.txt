@@ -1,0 +1,14 @@
+tools/list passed
+search_restaurants passed
+get_menu passed
+add_to_cart rejected
+search_restaurants passed
+add_to_cart rejected
+add_to_cart passed
+view_cart passed
+preview_order passed
+place_order rejected
+place_order passed
+track_order passed
+cancel_order passed
+All eight tools verified with MCP Inspector CLI.

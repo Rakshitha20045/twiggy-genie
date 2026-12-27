@@ -36,6 +36,8 @@ async def main():
                     assert all(d["veg_type"] == "veg" and "peanut" not in d["allergens"] for d in dishes)
                     await call("add_to_cart", {"dish_id": dish["id"], "max_total": 1}, error=True)
                     assert (await call("view_cart"))["items"] == []
+                    await call("add_to_cart", {"dish_id": dish["id"]}, error=True)
+                    assert (await http.post("/api/cart/reset", headers=headers, json={})).status_code == 200
                     await call("add_to_cart", {"dish_id": dish["id"]})
                     preview = await call("preview_order")
                     await call("place_order", {"confirmation_id": preview["confirmation_id"]}, error=True)
@@ -51,6 +53,9 @@ async def main():
                     assert (await call("track_order", {"order_id": order["id"]}))["status"] == "PLACED"
                     assert (await call("cancel_order", {"order_id": order["id"]}))["status"] == "CANCELLED"
                     expensive = max(dishes, key=lambda item: item["price"])
+                    override = await http.post("/api/cart/budget", headers=headers,
+                                               json={"amount": 20000, "confirm": True})
+                    assert override.status_code == 200
                     await call("add_to_cart", {"dish_id": expensive["id"], "quantity": 20})
                     preview = await call("preview_order")
                     assert preview["requires_extra_confirmation"]

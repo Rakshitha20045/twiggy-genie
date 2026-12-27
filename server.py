@@ -5,20 +5,22 @@ import sqlite3
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
-from pydantic import BaseModel, Field
-
-import commerce as c
+from pydantic import BaseModel, Field, StrictBool, model_validator
 
 load_dotenv(Path(__file__).with_name(".env"))
+
+import commerce as c
+from delivery import parse_pin
 identity = ContextVar("identity")
+genie_turn = ContextVar("genie_turn", default=False)
 mcp = FastMCP(
     "Twiggy Genie",
     stateless_http=True,
@@ -31,6 +33,26 @@ mcp = FastMCP(
 )
 
 
+Diet = Literal["veg", "jain", "eggetarian", "nonveg"]
+
+
+class Restrictions(BaseModel):
+    diet: Diet | None = None
+    allergens: list[str] | None = Field(None, max_length=30)
+    spice_min: int | None = Field(None, ge=1, le=5)
+    spice_max: int | None = Field(None, ge=1, le=5)
+    max_eta: int | None = Field(None, ge=1, le=1440)
+
+
+class DishMatch(BaseModel):
+    id: str
+    name: str
+    price: int
+    spice_level: int
+    allergens: list[str]
+    eta: int
+
+
 class Restaurant(BaseModel):
     id: str
     name: str
@@ -38,6 +60,7 @@ class Restaurant(BaseModel):
     rating: float
     min_eta: int
     matching_dishes: int
+    matches: list[DishMatch]
 
 
 class Dish(BaseModel):
@@ -62,6 +85,9 @@ class CartItem(Dish):
 class Cart(BaseModel):
     items: list[CartItem]
     total: int
+    spending_limit: int | None = None
+    restrictions: dict | None = None
+    delivery: dict | None = None
 
 
 class Preview(Cart):
@@ -76,25 +102,46 @@ class Order(Cart):
 
 
 @mcp.tool()
-def search_restaurants(cuisine: str | None = None, max_price: int | None = None,
-                       min_rating: float | None = None, max_eta: int | None = None,
-                       spice_min: int | None = None, query: str | None = None) -> list[Restaurant]:
-    """Find open restaurants with dishes compatible with the signed-in profile."""
-    return c.search(identity.get(), cuisine, max_price, min_rating, max_eta, spice_min, query)
+def search_restaurants(cuisine: str | None = None,
+                       max_price: Annotated[int | None, Field(ge=0)] = None,
+                       min_rating: Annotated[float | None, Field(ge=0, le=5)] = None,
+                       max_eta: Annotated[int | None, Field(ge=1, le=1440)] = None,
+                       spice_min: Annotated[int | None, Field(ge=1, le=5)] = None,
+                       query: str | None = None, diet: Diet | None = None, veg: bool = False,
+                       allergens: list[str] | None = None,
+                       spice_max: Annotated[int | None, Field(ge=1, le=5)] = None,
+                       max_total: Annotated[int | None, Field(ge=0)] = None) -> list[Restaurant]:
+    """Find open restaurants and exact matches. Explicit restrictions on MCP searches stay with the cart.
+    max_price filters individual dishes; max_total sets a durable spending cap."""
+    if veg and diet in (None, "eggetarian", "nonveg"):
+        diet = "veg"
+    user = identity.get()
+    if not genie_turn.get():
+        c.set_rules(user, dict(max_total=max_total, max_eta=max_eta, spice_min=spice_min,
+                              spice_max=spice_max, diet=diet, allergens=allergens))
+    return c.search(user, cuisine, max_price, min_rating, max_eta, spice_min, query,
+                    diet, allergens, spice_max)
 
 
 @mcp.tool()
-def get_menu(restaurant_id: str) -> list[Dish]:
-    """List compatible dishes with price, allergens, spice level and estimated delivery time."""
-    return c.menu(identity.get(), restaurant_id)
+def get_menu(restaurant_id: str, restrictions: Restrictions | None = None) -> list[Dish]:
+    """List compatible dishes with price, allergens, spice level and delivery time."""
+    user = identity.get()
+    filters = restrictions.model_dump(exclude_none=True) if restrictions else {}
+    if filters and not genie_turn.get():
+        c.set_rules(user, filters)
+    return c.menu(user, restaurant_id, **filters)
 
 
 @mcp.tool()
 def add_to_cart(dish_id: str, quantity: int = 1,
-                action: Literal["add", "set", "remove"] = "add",
-                max_total: int | None = None) -> Cart:
-    """Edit the cart. Use max_total when the customer states a hard spending limit."""
-    return c.edit(identity.get(), dish_id, quantity, action, max_total)
+                action: Literal["add", "set", "remove", "replace"] = "add",
+                max_total: int | None = None, replace_dish_id: str | None = None,
+                restrictions: Restrictions | None = None) -> Cart:
+    """Edit the cart. Pass explicit spending and dish restrictions so they persist through checkout.
+    For an atomic swap use action=replace, with the old dish in replace_dish_id."""
+    return c.edit(identity.get(), dish_id, quantity, action, max_total, replace_dish_id,
+                  restrictions.model_dump(exclude_none=True) if restrictions else None)
 
 
 @mcp.tool()
@@ -110,7 +157,7 @@ def preview_order() -> Preview:
 
 
 @mcp.tool()
-def place_order(confirmation_id: str, confirm: bool = False, confirm_high: bool = False) -> Order:
+def place_order(confirmation_id: str, confirm: StrictBool = False, confirm_high: StrictBool = False) -> Order:
     """Place after explicit approval. Above ₹2,000 submit confirm first, then confirm_high after a second approval."""
     return c.place(identity.get(), confirmation_id, confirm, confirm_high)
 
@@ -171,14 +218,28 @@ async def invalid_request(request, error):
     return JSONResponse({"detail": str(error)}, status_code=400)
 
 
-class Profile(BaseModel):
-    diet: Literal["veg", "jain", "eggetarian", "nonveg"] = "veg"
-    allergens: list[str] = Field(default_factory=list, max_length=30)
-    city: str = "Bengaluru"
-    budget: int = Field(500, gt=0, le=100000)
+class DeliveryInput(BaseModel):
     address: str = Field("City centre", min_length=1, max_length=300)
     lat: float | None = Field(None, ge=-90, le=90)
     lng: float | None = Field(None, ge=-180, le=180)
+    map_pin: str | None = Field(None, max_length=2000)
+
+    @model_validator(mode="after")
+    def check_coordinate_pair(self):
+        if self.map_pin and self.map_pin.strip():
+            if self.lat is not None or self.lng is not None:
+                raise ValueError("Use either a map pin or coordinates.")
+            self.lat, self.lng = parse_pin(self.map_pin)
+        if (self.lat is None) != (self.lng is None):
+            raise ValueError("Supply both delivery coordinates or neither.")
+        return self
+
+
+class Profile(DeliveryInput):
+    diet: Diet = "veg"
+    allergens: list[str] = Field(default_factory=list, max_length=30)
+    city: str = "Bengaluru"
+    budget: int = Field(500, gt=0, le=100000)
 
 
 class Credentials(BaseModel):
@@ -186,7 +247,17 @@ class Credentials(BaseModel):
     password: str = Field(min_length=8, max_length=128)
 
 
-class Signup(Profile, Credentials):
+class EditableProfile(Profile):
+    display_name: str | None = Field(None, max_length=60)
+
+    @model_validator(mode="after")
+    def clean_display_name(self):
+        if self.display_name is not None:
+            self.display_name = " ".join(self.display_name.split())
+        return self
+
+
+class Signup(EditableProfile, Credentials):
     pass
 
 
@@ -194,13 +265,13 @@ class Signup(Profile, Credentials):
 def eval_token(profile: Profile):
     if os.getenv("ENABLE_EVAL_TOKENS", "1") != "1":
         raise HTTPException(404)
-    token, _ = c.create_user(**profile.model_dump())
+    token, _ = c.create_user(**profile.model_dump(exclude={"map_pin"}))
     return {"token": token}
 
 
 @app.post("/api/signup")
 def signup(profile: Signup):
-    details = profile.model_dump()
+    details = profile.model_dump(exclude={"map_pin"})
     details["email"] = details["email"].strip().lower()
     if "@" not in details["email"]:
         raise ValueError("Enter a valid email.")
@@ -216,9 +287,27 @@ def login(credentials: Credentials):
     return {"token": c.login(credentials.email.strip().lower(), credentials.password)}
 
 
+@app.post("/api/logout", status_code=204)
+def logout(authorization: str = Header()):
+    authenticate(authorization)
+    c.revoke(authorization[7:])
+
+
 @app.get("/api/me")
 def me(user=Depends(current_user)):
-    return user
+    return {**user, "delivery": c.delivery_details(user)}
+
+
+@app.post("/api/me/profile")
+def update_profile(profile: EditableProfile, user=Depends(current_user)):
+    updated = c.save_profile(user, **profile.model_dump(exclude={"map_pin"}))
+    return {**updated, "delivery": c.delivery_details(updated)}
+
+
+@app.post("/api/me/delivery")
+def update_delivery(delivery: DeliveryInput, user=Depends(current_user)):
+    updated = c.save_delivery(user, delivery.address, delivery.lat, delivery.lng)
+    return {**updated, "delivery": c.delivery_details(updated)}
 
 
 @app.get("/api/cart")
@@ -254,8 +343,8 @@ def home():
 
 
 # These routes share the commerce checks used by MCP.
-import re
 import agent
+from intent import parse_request
 
 
 class ChatMessage(BaseModel):
@@ -264,6 +353,7 @@ class ChatMessage(BaseModel):
 
 
 class ChatRequest(BaseModel):
+    prefer_live_model: bool = False
     messages: list[ChatMessage] = Field(min_length=1, max_length=20)
 
 
@@ -272,29 +362,39 @@ async def chat(request: ChatRequest, user=Depends(current_user)):
     if request.messages[-1].role != "user":
         raise ValueError("Send a user message to continue.")
     messages = [message.model_dump() for message in request.messages]
-    max_total = None
-    for message in messages:
-        if message["role"] == "user":
-            match = re.search(r"(?:under|within|up to|at most|max(?:imum)?|budget(?: of| is)?)\s*(?:₹|rs\.?\s*)?\s*([\d,]+)", message["content"], re.I)
-            if match:
-                max_total = int(match[1].replace(",", ""))
-                if "under" in match[0].lower():
-                    max_total -= 1
+    # Only the current message can add server rules. They persist across follow-ups.
+    request_text = messages[-1]["content"]
+    incoming = parse_request(request_text)
+    if "less spicy" in request_text.casefold():
+        items = c.cart(user)["items"]
+        if len(items) == 1:
+            incoming["spice_max"] = max(1, items[0]["spice_level"] - 1)
+    rules = c.set_rules(user, incoming, revise_spice="spice_max" in incoming or "spice_min" in incoming)
 
     async def stream():
         marker = identity.set(user)
+        turn = genie_turn.set(True)
         try:
-            async for event in agent.reply(user, messages, mcp, max_total):
+            async for event in agent.reply(user, messages, mcp, rules, prefer_live_model=request.prefer_live_model):
                 yield json.dumps(event, ensure_ascii=False) + "\n"
         finally:
+            genie_turn.reset(turn)
             identity.reset(marker)
 
     return StreamingResponse(stream(), media_type="application/x-ndjson")
 
 
 @app.get("/api/restaurants")
-def restaurants(query: str | None = None, user=Depends(current_user)):
-    return c.search(user, query=query)
+def restaurants(query: str | None = None, cuisine: str | None = None,
+                max_price: int | None = None, min_rating: float | None = None,
+                max_eta: int | None = None, spice_min: int | None = None,
+                spice_max: int | None = None, veg: bool = False, diet: Diet | None = None,
+                allergens: list[str] | None = Query(None),
+                user=Depends(current_user)):
+    if veg and diet in (None, "eggetarian", "nonveg"):
+        diet = "veg"
+    return c.search(user, cuisine, max_price, min_rating, max_eta, spice_min, query,
+                    diet, allergens, spice_max)
 
 
 @app.get("/api/restaurants/{restaurant_id}/menu")
@@ -305,7 +405,26 @@ def restaurant_menu(restaurant_id: str, user=Depends(current_user)):
 class EditRequest(BaseModel):
     dish_id: str
     quantity: int = 1
-    action: Literal["add", "set", "remove"] = "add"
+    action: Literal["add", "set", "remove", "replace"] = "add"
+    max_total: int | None = Field(None, ge=0)
+    replace_dish_id: str | None = None
+    restrictions: Restrictions | None = None
+
+
+class BudgetOverride(BaseModel):
+    amount: int = Field(gt=0, le=100000)
+    confirm: Literal[True]
+
+
+@app.post("/api/cart/budget")
+def approve_budget(request: BudgetOverride, user=Depends(current_user)):
+    c.set_rules(user, {}, override=request.amount)
+    return c.cart(user)
+
+
+@app.post("/api/cart/reset")
+def reset_cart(user=Depends(current_user)):
+    return c.reset_cart(user)
 
 
 @app.post("/api/cart")
@@ -316,6 +435,12 @@ def edit_cart(request: EditRequest, user=Depends(current_user)):
 @app.post("/api/checkout/preview")
 def checkout_preview(user=Depends(current_user)):
     return c.preview(user)
+
+
+@app.post("/api/checkout/decline", status_code=204)
+def decline(user=Depends(current_user)):
+    with c.connect() as db:
+        c.invalidate(user, db)
 
 
 class Approval(BaseModel):
@@ -331,6 +456,18 @@ def approve(request: Approval, user=Depends(current_user)):
         if str(error).startswith("Confirm the amount"):
             return {"requires_extra_confirmation": True}
         raise
+
+
+@app.get("/api/orders")
+def api_orders(user=Depends(current_user)):
+    with c.connect() as db:
+        ids = db.execute("SELECT id FROM orders WHERE user_id=? ORDER BY created DESC", (user["id"],)).fetchall()
+    return [c.track(user, row["id"]) for row in ids]
+
+
+@app.get("/api/orders/{order_id}")
+def api_order(order_id: str, user=Depends(current_user)):
+    return c.track(user, order_id)
 
 
 @app.post("/api/orders/{order_id}/cancel")

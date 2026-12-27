@@ -4,3 +4,11 @@
 *.db*
 __pycache__
 eval-results.json
+.env.*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+docs
+tests
+eval-results-live*

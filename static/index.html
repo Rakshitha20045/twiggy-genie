@@ -1,40 +1,181 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Twiggy Genie</title><link rel="stylesheet" href="/static/style.css">
-<script type="module" src="/static/app.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20583e">
+  <title>Twiggy Genie</title>
+  <link rel="stylesheet" href="/static/style.css?v=profile-name-1">
+  <script type="module" src="/static/app.js?v=profile-name-1"></script>
 </head>
 <body>
-<header><a href="/" class="brand">Twiggy <strong>Genie</strong></a><span id="identity"></span><button id="logout" hidden>Sign out</button></header>
-<main>
-<section id="auth" class="panel auth">
-<h1>What are you craving?</h1><p>Tell Genie what you like and review your cart before ordering.</p>
-<form id="account">
-<label>Email<input name="email" type="email" required autocomplete="email"></label>
-<label>Password<input name="password" type="password" minlength="8" required></label>
-<div id="signup" hidden>
-<label>City<select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
-<label>Delivery address<input name="address" placeholder="City centre"></label>
-<label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
-<label>Allergens<input name="allergens" placeholder="e.g. peanut, dairy"></label>
-<label>Default budget (₹)<input type="number" name="budget" value="500" min="1"></label>
-</div>
-<button class="primary" id="account-action">Sign in</button><button type="button" id="toggle">Create an account</button>
-<p id="auth-error" role="alert"></p>
-</form>
-</section>
-<div id="workspace" hidden>
-<div class="layout">
-<section class="panel conversation">
-<div class="heading"><h1>What are you craving?</h1><button id="browse">Browse menus</button></div>
-<div id="messages" role="log" aria-live="polite"></div>
-<div id="catalog" hidden></div>
-<div id="prompts"><button>Something spicy under ₹300</button><button>Suggest a quick dinner</button></div>
-<form id="composer"><input id="message" aria-label="Message Genie" placeholder="Tell Genie what you’re in the mood for…" required maxlength="3000"><button type="button" id="voice" hidden>Speak</button><button class="primary" id="send">Send</button></form>
-</section>
-<aside class="panel"><h2>Your cart</h2><div id="items"></div><div id="checkout"></div><div id="orders" aria-live="polite"></div></aside>
-</div>
-</div>
-</main>
-</body></html>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand"><span class="brand-mark" data-icon="sparkles"></span><span>Twiggy <strong>Genie</strong></span></a>
+      <nav id="nav" aria-label="Main navigation" hidden>
+        <button type="button" data-view="explore"><span data-icon="compass"></span>Explore</button>
+        <button type="button" data-view="genie" aria-current="page"><span data-icon="sparkles"></span>Genie AI</button>
+        <button type="button" data-view="orders"><span data-icon="receipt"></span>My orders</button>
+      </nav>
+      <div id="header-actions" hidden>
+        <button type="button" id="header-location" class="location-button"><span data-icon="pin"></span><span><small>Delivering in</small><strong id="identity"></strong></span></button>
+        <button type="button" id="header-cart" class="cart-button"><span data-icon="bag"></span><span>Cart</span><span id="cart-count">0</span></button>
+        <button type="button" data-view="profile" class="profile-button" aria-label="Profile and preferences"><span data-icon="user"></span><span id="header-name">Account</span></button>
+        <button type="button" id="logout" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="auth" class="auth" aria-labelledby="auth-title">
+      <div class="auth-visual">
+        <div class="auth-photo"></div>
+
+        <div class="auth-copy">
+          <p class="auth-tag">TWIGGY GENIE</p>
+          <h2>Good food.<br><em>Zero guesswork.</em></h2>
+          <p>Your cravings. Your preferences. Your budget. One intelligent food assistant.</p>
+        </div>
+      </div>
+      <div class="auth-form">
+        <div class="auth-form-inner">
+          <h1 id="auth-title">Welcome back.</h1>
+          <p id="auth-description" class="muted">Sign in to discover food that fits you.</p>
+          <form id="account">
+            <label>Email<input name="email" type="email" placeholder="you@example.com" required autocomplete="email"></label>
+            <label for="account-password">Password</label>
+            <div class="password-field">
+              <input id="account-password" name="password" type="password" minlength="8" placeholder="Enter your password" autocomplete="current-password" required>
+              <button type="button" id="show-password" aria-label="Show characters" title="Show password"><span data-icon="eye"></span></button>
+            </div>
+            <div id="signup" hidden>
+              <label>Name<input name="display_name" autocomplete="name" maxlength="60" placeholder="Your name"></label>
+              <fieldset><legend>Delivery details</legend>
+                <div class="form-grid">
+                  <label>City<select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+                  <label>Delivery address<input name="address" placeholder="City centre"></label>
+                </div>
+                <details id="delivery-location">
+                  <summary>Set a precise delivery point</summary>
+                  <label>Map pin or coordinates<input name="map_pin" placeholder="Full map link or latitude, longitude"></label>
+                  <div class="form-grid">
+                    <label>Latitude<input name="lat" type="number" step="any" min="-90" max="90"></label>
+                    <label>Longitude<input name="lng" type="number" step="any" min="-180" max="180"></label>
+                  </div>
+                  <button type="button" id="locate">Use current location</button>
+                  <p id="location-note" class="muted" role="status">Use a point in your selected city. Without a pin, estimates use the city centre.</p>
+                </details>
+              </fieldset>
+              <fieldset><legend>Food preferences</legend>
+                <div class="form-grid">
+                  <label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
+                  <label>Default budget (₹)<input type="number" name="budget" value="500" min="1"></label>
+                </div>
+                <label>Allergens<input name="allergens" placeholder="e.g. peanut, dairy" aria-describedby="allergen-help"></label>
+                <p id="allergen-help" class="field-help">Separate restrictions with commas. The catalog has labels for <span id="allergen-labels"></span>. Other restrictions are kept as entered and may block ordering.</p>
+              </fieldset>
+            </div>
+            <p id="auth-error" role="alert" class="notice error" hidden></p>
+            <button class="primary" id="account-action">Sign in</button>
+            <div class="auth-switch"><span id="auth-switch-copy">New to Twiggy Genie?</span><button type="button" id="toggle">Create an account</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <div id="workspace" data-page="genie" hidden>
+      <div class="page-heading" id="page-heading">
+        <div><h1 id="page-title">Genie AI</h1><p id="page-description">Find your next meal with a conversation.</p></div>
+        <button type="button" id="browse"><span data-icon="compass"></span>Browse menus <span data-icon="arrow"></span></button>
+      </div>
+
+      <div class="layout">
+        <section class="panel conversation" aria-label="Genie conversation and restaurant menus">
+          <div id="chat-heading" class="chat-heading">
+            <span class="genie-mark" data-icon="sparkles"></span>
+            <div><h2>Genie</h2><p>Your food ordering assistant</p></div>
+          </div>
+          <div id="welcome">
+            <div class="hero genie-hero">
+              <div class="hero-copy">
+                <span class="hero-icon" data-icon="sparkles"></span>
+                <p>Hi! I’m Genie.</p>
+                <h2>What are you<br>craving today?</h2>
+                <p>Tell me what you like. I’ll help you find your next meal.</p>
+              </div>
+            </div>
+            <div class="starter">
+              <h3>Try asking Genie</h3>
+              <div id="prompts">
+                <button type="button"><span data-icon="flame"></span><span>Something spicy under ₹300</span><span data-icon="arrow"></span></button>
+                <button type="button"><span data-icon="clock"></span><span>Suggest a quick dinner</span><span data-icon="arrow"></span></button>
+              </div>
+            </div>
+          </div>
+          <div id="messages" role="log" aria-live="polite" tabindex="0" hidden></div>
+          <div id="catalog" aria-label="Restaurant discovery" hidden></div>
+          <div class="composer-area">
+            <form id="composer">
+              <textarea id="message" aria-label="Message Genie" placeholder="Tell Genie what you’re craving…" required maxlength="3000" rows="1"></textarea>
+              <span class="voice-control"><span data-icon="mic"></span><button type="button" id="voice" hidden>Speak</button></span>
+              <button class="primary" id="send">Send <span data-icon="up"></span></button>
+            </form>
+            <p id="voice-status" role="status" hidden></p>
+          </div>
+        </section>
+
+        <section id="orders-page" class="panel page-panel" aria-label="My orders" hidden></section>
+
+        <section id="profile-page" class="panel page-panel" aria-label="Profile and preferences" hidden>
+          <div class="profile-account">
+            <span class="genie-mark" data-icon="user"></span>
+            <div><h2 id="profile-name">Account</h2><p id="profile-email" class="muted"></p></div>
+
+          </div>
+          <div class="profile-section" id="profile-delivery"><h2>Delivery location</h2><p class="muted">Your delivery point is used to estimate travel time.</p><button type="button" id="edit-profile">Edit profile</button></div>
+          <div class="profile-section">
+            <h2>Food preferences</h2><p class="muted">Genie and the catalog use your saved dietary preferences when finding meals.</p>
+            <dl id="profile-preferences"></dl>
+          </div>
+        </section>
+
+        <aside class="panel cart-panel" id="cart-panel" aria-labelledby="cart-title" tabindex="-1">
+          <div class="cart-heading"><span class="genie-mark" data-icon="bag"></span><div><h2 id="cart-title">Your cart</h2><p id="cart-item-label">0 items</p></div></div>
+          <div id="cart-delivery">
+            <details id="delivery-settings">
+              <summary id="delivery-summary">Delivery location</summary>
+              <form id="delivery-form">
+                <fieldset id="edit-preferences" hidden>
+                  <legend>Profile preferences</legend>
+                  <label>Name<input name="display_name" autocomplete="name" maxlength="60" placeholder="Your name"></label>
+                  <div class="form-grid">
+                    <label>City<select name="city"></select></label>
+                    <label>Diet<select name="diet"></select></label>
+                    <label>Default budget (₹)<input name="budget" type="number" min="1" max="100000"></label>
+                    <label>Allergens<input name="allergens" placeholder="Separate with commas"></label>
+                  </div>
+                </fieldset>
+                <label>Delivery address<input name="address" required maxlength="300"></label>
+                <label>Map pin or coordinates<input name="map_pin" placeholder="Full map link or latitude, longitude"></label>
+                <p class="field-help">Use a pin in your profile city. Editing the address text keeps the current pin.</p>
+                <div class="delivery-actions">
+                  <button type="button" id="delivery-locate">Use current location</button>
+                  <button type="submit" id="save-profile" class="primary">Save delivery location</button>
+                </div>
+                <p id="delivery-feedback" role="status"></p>
+              </form>
+            </details>
+          </div>
+          <p id="cart-feedback" class="notice" role="status" hidden></p>
+          <div id="items" aria-busy="true"><div class="skeleton short"></div><span class="sr-only">Loading cart</span></div>
+          <p id="cart-data-status" class="notice" role="status" hidden></p>
+          <div id="budget"></div>
+          <div id="checkout"></div>
+          <div id="order-dock"><div id="orders" aria-live="polite"></div></div>
+        </aside>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
