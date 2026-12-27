@@ -1,0 +1,17 @@
+:root{font-family:Inter,system-ui,sans-serif;color:#233323;background:#f7f6ef;font-size:16px}
+*{box-sizing:border-box} [hidden]{display:none!important}
+header{min-height:68px;display:flex;align-items:center;gap:16px;padding:12px max(20px,calc((100vw - 1180px)/2));border-bottom:1px solid #e2e4d9;background:#fff}
+#identity{margin-left:auto;color:#536052;font-size:.88rem}
+.brand{white-space:nowrap;font-size:1.32rem;color:inherit;text-decoration:none}.brand strong{color:#34734e}
+main{max-width:1220px;margin:32px auto;padding:0 20px}
+.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start}
+.panel{background:white;border-radius:20px;border:1px solid #e0e5dc;padding:24px;box-shadow:0 6px 22px #24382308}
+.auth{max-width:520px;margin:8vh auto} h1{font-size:clamp(1.55rem,4vw,2.3rem);letter-spacing:-.045em;margin:0 0 12px}h2{margin-top:0;font-size:1.25rem}p{line-height:1.5}
+label{display:grid;gap:6px;margin:12px 0}input,select{min-width:0;width:100%;padding:12px;border:1px solid #bfc9bb;border-radius:10px;background:white;font:inherit;color:inherit}
+button{cursor:pointer;color:inherit;background:#f3f6ed;border:1px solid #cbd8c7;border-radius:10px;padding:9px 13px;font:inherit}button:hover{background:#e6eddf}button:disabled{opacity:.5;cursor:wait}.primary{background:#235a3c;border-color:#235a3c;color:white}.primary:hover{background:#183f2a}
+.heading,#composer,#prompts,.cart-line{display:flex;gap:10px;align-items:center}.heading{justify-content:space-between;flex-wrap:wrap}
+#messages{min-height:250px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px 0}
+.bubble{margin:0;padding:10px 14px;background:#f0f3eb;border-radius:14px;align-self:flex-start;max-width:90%;white-space:pre-wrap}.user{align-self:flex-end;background:#dcebd8}.trace{font-size:.82rem;color:#536052}
+#composer{margin-top:12px}#prompts{flex-wrap:wrap}#catalog{max-height:300px;overflow:auto;padding-block:8px}.cart-line{justify-content:space-between;border-bottom:1px solid #e3e8e0;padding:10px 0}.cart-line button{font-size:.84rem}
+#checkout,#orders{margin-top:18px}#auth-error,.error{color:#922f24}
+@media(max-width:780px){.layout{grid-template-columns:1fr}main{margin-top:16px}.panel{padding:16px}#messages{min-height:165px}header{gap:8px}}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twiggy Genie</title><link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<header><a href="/" class="brand">Twiggy <strong>Genie</strong></a><span id="identity"></span><button id="logout" hidden>Sign out</button></header>
+<main>
+<section id="auth" class="panel auth">
+<h1>What are you craving?</h1><p>Tell Genie what you like and review your cart before ordering.</p>
+<form id="account">
+<label>Email<input name="email" type="email" required autocomplete="email"></label>
+<label>Password<input name="password" type="password" minlength="8" required></label>
+<div id="signup" hidden>
+<label>City<select name="city"><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+<label>Delivery address<input name="address" placeholder="City centre"></label>
+<label>Diet<select name="diet"><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non-vegetarian</option></select></label>
+<label>Allergens<input name="allergens" placeholder="e.g. peanut, dairy"></label>
+<label>Default budget (₹)<input type="number" name="budget" value="500" min="1"></label>
+</div>
+<button class="primary" id="account-action">Sign in</button><button type="button" id="toggle">Create an account</button>
+<p id="auth-error" role="alert"></p>
+</form>
+</section>
+<div id="workspace" hidden>
+<div class="layout">
+<section class="panel conversation">
+<div class="heading"><h1>What are you craving?</h1><button id="browse">Browse menus</button></div>
+<div id="messages" role="log" aria-live="polite"></div>
+<div id="catalog" hidden></div>
+<div id="prompts"><button>Something spicy under ₹300</button><button>Suggest a quick dinner</button></div>
+<form id="composer"><input id="message" aria-label="Message Genie" placeholder="Tell Genie what you’re in the mood for…" required maxlength="3000"><button type="button" id="voice" hidden>Speak</button><button class="primary" id="send">Send</button></form>
+</section>
+<aside class="panel"><h2>Your cart</h2><div id="items"></div><div id="checkout"></div><div id="orders" aria-live="polite"></div></aside>
+</div>
+</div>
+</main>
+</body></html>
