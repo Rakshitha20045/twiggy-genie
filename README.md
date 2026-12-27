@@ -92,7 +92,7 @@ The readiness audit passed **50/50**, and MCP Inspector verified all eight tools
 
 ## Deployment
 
-The [Vercel website](https://twiggy-vercel-live.vercel.app/) forwards API requests to the [Render backend](https://twiggy-genie-rpk6.onrender.com/). The deployed site passed evaluator token issuance, Genie preview, explicit checkout, and live tracking through Delivered. Public MCP verification is pending the Render hostname allowlist update. The free-tier setup uses Vercel for the static site, Render for the Docker API and MCP server, and Neon for PostgreSQL. Local development defaults to SQLite.
+The [Vercel website](https://twiggy-vercel-live.vercel.app/) forwards API requests to the [Render backend](https://twiggy-genie-rpk6.onrender.com/). The deployed site passed evaluator token issuance, Genie preview, explicit checkout, and live tracking through Delivered. The public Streamable HTTP endpoint passed all eight MCP smoke checks, including authentication, cart isolation, stale confirmation rejection, replay protection, and high-value approval. [Public MCP endpoint](https://twiggy-genie-rpk6.onrender.com/mcp) The free-tier setup uses Vercel for the static site, Render for the Docker API and MCP server, and Neon for PostgreSQL. Local development defaults to SQLite.
 
 1. Provision a Neon Free project. Store the TLS-enabled pooled connection string in Render as DATABASE_URL.
 2. Create a Render Free web service using the repository Dockerfile or the included Render Blueprint. Set GROQ_API_KEY in Render's environment settings. Configure MCP_HOSTS with the Render hostname and MCP_ORIGINS with the browser MCP origins you want to allow. MCP clients connect directly to the backend's /mcp endpoint.
