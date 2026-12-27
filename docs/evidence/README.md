@@ -1,6 +1,6 @@
 # Feature evidence
 
-These captures use disposable accounts and an isolated database. Orders and tracking come from the running simulator. Public deployment is pending.
+These captures use disposable accounts and an isolated database. Orders and tracking come from the running simulator. The recorded evidence was captured locally. [Live website](https://twiggy-vercel-live.vercel.app/)
 
 | Evidence | Location |
 | --- | --- |
