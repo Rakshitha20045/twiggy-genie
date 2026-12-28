@@ -1,4 +1,4 @@
-import {allergenLabels, diets, foodImage, icon} from "./ui.js";
+import {allergenLabels, diets, foodImage, icon, representativeDish, spokenReply} from "./ui.js?v=dish-art-3";
 
 const find = (id) => document.getElementById(id);
 let token = sessionStorage.getItem("twiggyToken");
@@ -7,7 +7,7 @@ function speak(text) {
   if (!voiceTranscript || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
   try {
     speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(spokenReply(text));
     utterance.lang = "en-IN";
     speechSynthesis.speak(utterance);
   } catch {
@@ -30,7 +30,6 @@ const make = (tag, text, parent, className) => {
 
 let profile;
 let page = "genie";
-const cuisinesByRestaurant = new Map();
 const orderCards = new Map();
 
 const button = (parent, text, action, primary = false) => {
@@ -411,7 +410,7 @@ function renderCart(cart) {
   }
   for (const item of cart.items) {
     const row = make("div", "", panel, "cart-line");
-    foodImage(row, cuisinesByRestaurant.get(item.restaurant_id), "cart-image");
+    foodImage(row, undefined, "cart-image", item.name);
     const content = make("div", "", row, "cart-item-content");
     const details = make("div", "", content, "cart-item-detail");
     make("strong", item.name, details);
@@ -902,10 +901,11 @@ function openDiscovery() {
         empty(results, "search", "No matching restaurants are currently open.", "Try different filters or review your saved preferences.");
         return;
       }
+      const usedArtwork = new Set();
       for (const restaurant of restaurants) {
-        cuisinesByRestaurant.set(restaurant.id, restaurant.cuisine);
         const card = make("article", "", results, "restaurant-card");
-        const image = foodImage(card, restaurant.cuisine, "restaurant-image");
+        const featured = representativeDish(restaurant.matches, usedArtwork);
+        const image = foodImage(card, undefined, "restaurant-image", featured?.name, featured?.art);
         make("span", "Open", image, "open-status");
         const body = make("div", "", card, "restaurant-body");
         const line = make("div", "", body, "between");
@@ -943,7 +943,7 @@ async function openMenu(restaurant) {
   back.prepend(icon("back", back));
   back.className = "back-button";
   const cover = make("div", "", catalog, "menu-cover");
-  foodImage(cover, restaurant.cuisine, "menu-image");
+  foodImage(cover, undefined, "menu-image", representativeDish(restaurant.matches)?.name);
   const title = make("div", "", cover, "menu-title");
   make("p", restaurant.cuisine, title);
   make("h2", restaurant.name, title);
@@ -972,7 +972,7 @@ async function openMenu(restaurant) {
       else if (dish.prep_minutes != null) make("span", dish.prep_minutes + " min prep", priceLine, "muted");
       dishDetails(dish, content);
       const side = make("div", "", card, "dish-side");
-      foodImage(side, restaurant.cuisine, "dish-image");
+      foodImage(side, undefined, "dish-image", dish.name);
       button(side, "Add", () => editCart({dish_id:dish.id}));
     }
   } catch (error) {

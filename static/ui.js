@@ -39,16 +39,79 @@ export const cuisineArt = {
 export const diets = {veg:"Vegetarian", jain:"Jain", eggetarian:"Eggetarian", nonveg:"Non-vegetarian"};
 export const allergenLabels = ["dairy", "egg", "gluten", "peanut", "shellfish", "soy", "tree nut"];
 
-export function foodImage(parent, cuisine, className = "") {
+const dishArt = {
+  "Dal Makhani": "dal-makhani",
+  "Chole Bhature": "chole-bhature",
+  "Aloo Paratha": "aloo-paratha",
+  "Jeera Rice": "jeera-rice",
+  "Idli Sambar": "idli-sambar",
+  "Medu Vada": "medu-vada",
+  "Rava Upma": "rava-upma",
+  "Lemon Rice": "lemon-rice",
+  "Veg Manchurian": "veg-manchurian",
+  "Chilli Paneer": "chilli-paneer",
+  "Schezwan Fried Rice": "schezwan-fried-rice",
+  "Kung Pao Chicken": "kung-pao-chicken",
+  "Pav Bhaji": "pav-bhaji",
+  "Bhel Puri": "bhel-puri",
+  "Pani Puri": "pani-puri",
+  "Vada Pav": "vada-pav",
+  "Paneer Butter Masala": "north-indian",
+  "Masala Dosa": "south-indian",
+  "Mysore Masala Dosa": "south-indian",
+  "Veg Hakka Noodles": "chinese",
+  "Quinoa Salad": "healthy",
+  "Veg Dum Biryani": "biryani",
+  "Fish Fry": "seafood",
+  "Gulab Jamun": "desserts"
+};
+
+function artworkForDish(name) {
+  return dishArt[name?.split(" (")[0]];
+}
+
+const artworkVariants = {
+  "chole-bhature": ["chole-bhature", "chole-bhature-2", "chole-bhature-3", "chole-bhature-4", "chole-bhature-5"]
+};
+
+export function representativeDish(matches, usedArtwork = new Set()) {
+  const options = [];
+  for (const dish of matches || []) {
+    const art = artworkForDish(dish.name);
+    if (!art) continue;
+    for (const variant of artworkVariants[art] || [art]) {
+      options.push({name: dish.name, art: variant});
+    }
+  }
+  const selected = options.find(option => !usedArtwork.has(option.art)) || options[0];
+  if (selected) usedArtwork.add(selected.art);
+  return selected;
+}
+
+export function spokenReply(text) {
+  return text
+    .replace(/\\([*#_])/g, "$1")
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
+    .replace(/^\s*(?:[-+*]|\d+[.)])\s+/gm, "")
+    .replace(/[*~`]+|_{2,}/g, "")
+    .replace(/(?<!\w)_|_(?!\w)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function foodImage(parent, cuisine, className = "", dishName, illustration) {
   const frame = document.createElement("span");
   frame.className = "food-image " + className;
   parent.append(frame);
-  const art = cuisineArt[cuisine];
+  const dishImage = illustration || artworkForDish(dishName);
+  const art = dishImage || cuisineArt[cuisine];
   if (art) {
     const image = new Image();
     image.loading = "lazy";
     image.decoding = "async";
-    image.alt = "Illustrative " + cuisine + " food";
+    image.alt = dishImage ? "Illustrative " + dishName.split(" (")[0] : "Illustrative " + cuisine + " food";
     image.src = "/static/food/" + art + ".jpg";
     image.addEventListener("error", () => image.remove(), {once:true});
     frame.append(image);
